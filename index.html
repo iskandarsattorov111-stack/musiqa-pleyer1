@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>15 Musiqa Loyihasi</title>
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #e0e0e0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .player {
+            width: 380px;
+            padding: 30px;
+            background: #e0e0e0;
+            border-radius: 40px;
+            box-shadow: 20px 20px 60px #bebebe, -20px -20px 60px #ffffff;
+            text-align: center;
+        }
+
+        .img-area {
+            width: 100%;
+            height: 280px;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: inset 6px 6px 12px #bebebe, inset -6px -6px 12px #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .img-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .song-details .name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .song-details .artist {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        .progress-area {
+            height: 8px;
+            width: 100%;
+            background: #f0f0f0;
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: inherit;
+            width: 0%;
+            background: #6d5dfc;
+            border-radius: inherit;
+            transition: width 0.1s linear;
+        }
+
+        .timer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        button {
+            border: none;
+            outline: none;
+            background: #e0e0e0;
+            padding: 20px;
+            border-radius: 50%;
+            box-shadow: 6px 6px 12px #bebebe, -6px -6px 12px #ffffff;
+            cursor: pointer;
+            font-size: 20px;
+            transition: 0.3s;
+        }
+
+        button:active {
+            box-shadow: inset 4px 4px 8px #bebebe, inset -4px -4px 8px #ffffff;
+        }
+
+        #play-pause {
+            width: 70px;
+            height: 70px;
+            color: #6d5dfc;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="player">
+        <div class="img-area">
+            <img src="" id="cover" alt="Qoshiq rasmi">
+        </div>
+        <div class="song-details">
+            <p class="name" id="title">Yuklanmoqda...</p>
+            <p class="artist" id="artist">...</p>
+        </div>
+        
+        <div class="progress-area" id="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+            <audio id="main-audio" src=""></audio>
+        </div>
+        
+        <div class="timer">
+            <span id="current">0:00</span>
+            <span id="total">0:00</span>
+        </div>
+
+        <div class="controls">
+            <button id="prev">⏮</button>
+            <button id="play-pause">▶</button>
+            <button id="next">⏭</button>
+        </div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('main-audio');
+        const playBtn = document.getElementById('play-pause');
+        const prevBtn = document.getElementById('prev');
+        const nextBtn = document.getElementById('next');
+        const title = document.getElementById('title');
+        const artist = document.getElementById('artist');
+        const cover = document.getElementById('cover');
+        const progressBar = document.getElementById('progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+
+        let songIndex = 0;
+        let isPlaying = false;
+
+        // 15 ta musiqa va rasm ro'yxati
+        const songs = [];
+        for (let i = 1; i <= 15; i++) {
+            songs.push({
+                name: `Musiqa №${i}`,
+                artist: `Ijrochi ${i}`,
+                img: `https://picsum.photos/400/400?random=${i}`, // Har biriga alohida rasm
+                src: `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${i}.mp3` // Test musiqalar
+            });
+        }
+
+        function loadSong(song) {
+            title.innerText = song.name;
+            artist.innerText = song.artist;
+            cover.src = song.img;
+            audio.src = song.src;
+        }
+
+        function playMusic() {
+            isPlaying = true;
+            playBtn.innerText = "⏸";
+            audio.play();
+        }
+
+        function pauseMusic() {
+            isPlaying = false;
+            playBtn.innerText = "▶";
+            audio.pause();
+        }
+
+        playBtn.addEventListener('click', () => (isPlaying ? pauseMusic() : playMusic()));
+
+        function nextSong() {
+            songIndex = (songIndex + 1) % songs.length;
+            loadSong(songs[songIndex]);
+            playMusic();
+        }
+
+        function prevSong() {
+            songIndex = (songIndex - 1 + songs.length) % songs.length;
+            loadSong(songs[songIndex]);
+            playMusic();
+        }
+
+        nextBtn.addEventListener('click', nextSong);
+        prevBtn.addEventListener('click', prevSong);
+
+        audio.addEventListener('timeupdate', (e) => {
+            const { duration, currentTime } = e.target;
+            const progressPercent = (currentTime / duration) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Vaqtni ko'rsatish
+            document.getElementById('current').innerText = formatTime(currentTime);
+            if (duration) document.getElementById('total').innerText = formatTime(duration);
+        });
+
+        progressContainer.addEventListener('click', (e) => {
+            const width = progressContainer.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audio.duration;
+            audio.currentTime = (clickX / width) * duration;
+        });
+
+        audio.addEventListener('ended', nextSong);
+
+        function formatTime(time) {
+            let min = Math.floor(time / 60);
+            let sec = Math.floor(time % 60);
+            return `${min}:${sec < 10 ? '0' + sec : sec}`;
+        }
+
+        // Boshlang'ich yuklash
+        loadSong(songs[songIndex]);
+    </script>
+</body>
+</html>
